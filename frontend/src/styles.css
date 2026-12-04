@@ -1195,3 +1195,8 @@ button, input, select, textarea { font: inherit; }
   .filtros__campos > div:first-child,
   .filtros__campos > div:last-child { grid-column: 1 / -1; }
 }
+
+/* Subida de fotos desde el equipo */
+.fotos-subir { cursor: pointer; text-align: center; }
+.fotos-vista-previa { display: flex; align-items: center; gap: 0.75rem; }
+.fotos-vista-previa img { width: 96px; height: 72px; object-fit: cover; border-radius: var(--radio-chico); border: 1px solid var(--color-borde); }

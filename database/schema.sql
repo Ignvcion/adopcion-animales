@@ -103,7 +103,7 @@ CREATE TABLE IF NOT EXISTS animal (
 CREATE TABLE IF NOT EXISTS foto_animal (
   foto_animal_id INT UNSIGNED     NOT NULL AUTO_INCREMENT,
   animal_id      INT UNSIGNED     NOT NULL,
-  url            VARCHAR(500)     NOT NULL,
+  url            MEDIUMTEXT       NOT NULL,
   es_principal   TINYINT(1)       NOT NULL DEFAULT 0,
   orden          TINYINT UNSIGNED NOT NULL DEFAULT 1,
   creado_en      DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP,

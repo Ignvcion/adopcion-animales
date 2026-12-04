@@ -21,7 +21,7 @@ app.use(helmet({
 app.use(cors({
   origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
 }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '8mb' }));
 
 // Para comprobar que la API está viva
 app.get('/api/salud', (req, res) => {

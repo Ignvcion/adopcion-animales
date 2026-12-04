@@ -44,6 +44,15 @@ async function main() {
       }
     }
 
+    // Migración: las fotos subidas desde el equipo se guardan como texto largo
+    const [col] = await conexion.query(
+      "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'foto_animal' AND COLUMN_NAME = 'url'",
+    );
+    if (col[0] && col[0].DATA_TYPE !== 'mediumtext') {
+      await conexion.query('ALTER TABLE foto_animal MODIFY url MEDIUMTEXT NOT NULL');
+      console.log('Columna foto_animal.url ampliada a MEDIUMTEXT');
+    }
+
     const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     const password = process.env.ADMIN_PASSWORD || '';
     if (email && password.length >= 8) {
