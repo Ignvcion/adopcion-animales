@@ -6,6 +6,14 @@
 // CU15 — Ver catálogo público de animales disponibles.
 // CU16 — Filtrar catálogo de animales.
 // CU17 — Ver ficha completa del animal.
+// Una foto puede ser un enlace (máx. 500 caracteres) o una imagen subida desde el equipo,
+// que el navegador comprime y envía como data URL (jpeg/png/webp, máx. ~1,5 MB).
+const MAX_FOTO_SUBIDA = 1_500_000;
+function fotoValida(url) {
+  if (/^data:image\/(jpeg|png|webp);base64,/.test(url)) return url.length <= MAX_FOTO_SUBIDA;
+  return url.length <= 500;
+}
+
 const { pool } = require('../config/db');
 
 const ESPECIES_VALIDAS = ['perro', 'gato', 'otro'];
@@ -150,9 +158,9 @@ async function publicarAnimal(req, res, next) {
         error: `Se permite un máximo de ${MAX_FOTOS} fotos por animal`,
       });
     }
-    if (fotos.some((url) => url.length > 500)) {
+    if (fotos.some((url) => !fotoValida(url))) {
       return res.status(400).json({
-        error: 'Cada URL de foto no puede superar los 500 caracteres',
+        error: 'Cada foto debe ser un enlace de hasta 500 caracteres o una imagen de hasta 1,5 MB',
       });
     }
 
@@ -414,8 +422,8 @@ async function agregarFotoAnimal(req, res, next) {
     if (!url) {
       return res.status(400).json({ error: 'La URL de la foto es obligatoria' });
     }
-    if (url.length > 500) {
-      return res.status(400).json({ error: 'La URL de la foto no puede superar los 500 caracteres' });
+    if (!fotoValida(url)) {
+      return res.status(400).json({ error: 'La foto debe ser un enlace de hasta 500 caracteres o una imagen de hasta 1,5 MB' });
     }
 
     const fundacion = await obtenerFundacionAprobada(req.usuario.id);

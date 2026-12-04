@@ -75,6 +75,40 @@ export default function GestionFotos() {
     };
   }, [animalId]);
 
+  // Achica la imagen elegida (máx. 1200 px) y la convierte a JPEG para guardarla en la base
+  function comprimirImagen(archivo) {
+    return new Promise((resolver, rechazar) => {
+      const lector = new FileReader();
+      lector.onerror = () => rechazar(new Error('No se pudo leer el archivo.'));
+      lector.onload = () => {
+        const img = new Image();
+        img.onerror = () => rechazar(new Error('El archivo no es una imagen válida.'));
+        img.onload = () => {
+          const escala = Math.min(1, 1200 / Math.max(img.width, img.height));
+          const lienzo = document.createElement('canvas');
+          lienzo.width = Math.round(img.width * escala);
+          lienzo.height = Math.round(img.height * escala);
+          lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
+          resolver(lienzo.toDataURL('image/jpeg', 0.8));
+        };
+        img.src = lector.result;
+      };
+      lector.readAsDataURL(archivo);
+    });
+  }
+
+  async function manejarArchivo(e) {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+    setError('');
+    try {
+      setNuevaUrl(await comprimirImagen(archivo));
+    } catch (err) {
+      setError(err.message);
+    }
+    e.target.value = '';
+  }
+
   async function manejarAgregarFoto(e) {
     e.preventDefault();
     if (!animalId) return;
@@ -187,13 +221,33 @@ export default function GestionFotos() {
             <div className="fotos-formulario-campos">
               <input
                 type="text"
-                placeholder="URL de la imagen (ej: /animales/foto.jpg o https://...)"
-                value={nuevaUrl}
+                placeholder="Pega un enlace (https://...) o sube una foto desde tu equipo"
+                value={nuevaUrl.startsWith('data:') ? 'Foto seleccionada desde el equipo' : nuevaUrl}
                 onChange={(e) => setNuevaUrl(e.target.value)}
-                disabled={procesando || fotos.length >= 5}
+                disabled={procesando || fotos.length >= 5 || nuevaUrl.startsWith('data:')}
                 required
                 className="campo-texto"
               />
+
+              <label className="boton-secundario fotos-subir">
+                Subir desde mi equipo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={manejarArchivo}
+                  disabled={procesando || fotos.length >= 5}
+                  hidden
+                />
+              </label>
+
+              {nuevaUrl.startsWith('data:') && (
+                <div className="fotos-vista-previa">
+                  <img src={nuevaUrl} alt="Vista previa de la foto seleccionada" />
+                  <button type="button" className="boton-texto" onClick={() => setNuevaUrl('')}>
+                    Quitar
+                  </button>
+                </div>
+              )}
 
               <label className="fotos-checkbox-label">
                 <input
